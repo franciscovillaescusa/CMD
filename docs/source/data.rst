@@ -16,6 +16,8 @@ CMD has been generated from thousands of state-of-the-art (magneto-)hydrodynamic
 
 - **Astrid**. These hydrodynamic simulations follow the evolution of gas, dark matter, stars, and black-holes. CMD uses 2,080 of these simulations.
   
+- **CROCODILE**. These hydrodynamic simulations, run with Osaka-GADGET4 and the CROCODILE galaxy formation model, follow the evolution of gas, dark matter, stars, and black-holes, with non-equilibrium primordial chemistry from Grackle. CMD uses 664 of these simulations: 282 in :math:`(25~h^{-1}{\rm Mpc})^3` boxes and 382 in :math:`(50~h^{-1}{\rm Mpc})^3` boxes. See :ref:`crocodile-data` for details.
+
 - **Nbody**. These gravity-only N-body simulation only follow the evolution of dark matter. Thus, they do not model astrophysical processes such as the formation of stars and the feedback from black-holes. There is an N-body simulation for each (magneto-)hydrodynamic simulation. CMD uses 6,136 of these simulations.
   
   
@@ -61,6 +63,11 @@ CMD provides the following data generated from the above simulations:
 
 - 16,380 2D maps per field for 12 different fields. 196,560 2D maps in total.
 - 16,380 3D grids per field for 12 different fields. 196,560 3D grids in total.
+
+**CROCODILE** (2D maps at z=0 only, so far)
+
+- 25 Mpc/h boxes: 4,230 2D maps per field for 12 different fields. 50,760 2D maps in total.
+- 50 Mpc/h boxes: 5,730 2D maps per field for 12 different fields. 68,760 2D maps in total.
 
 **Nbody**
 
@@ -339,6 +346,41 @@ transformations are applied to the data. Another important thing to take into ac
    When using convolutional neural networks, one can take advantage of this property by using periodic padding.
 
    
+.. _crocodile-data:
+
+CROCODILE data
+--------------
+
+The CROCODILE data currently contains 2D maps at redshift 0 for the CV, 1P, and SB26 sets, in two box sizes. The fields, units, and map layout are the same as for the other suites (see the table above), except that there are no magnetic fields (``B``). Each map has :math:`256^2` pixels and is the projection of a slab of thickness 1/5 of the box. Each simulation contributes 15 maps (3 projection axes times 5 slabs), stored consecutively.
+
++-----------+----------------------------------+-----+------+------+-------------------+
+| Box       | Suite name in files              | CV  | 1P   | SB26 | Pixel size        |
++===========+==================================+=====+======+======+===================+
+| 25 Mpc/h  | ``CROCODILE_L25n256``            | 27  | 127  | 128  | 97.7 kpc/h        |
++-----------+----------------------------------+-----+------+------+-------------------+
+| 50 Mpc/h  | ``CROCODILE_L50n512``            | 27  | 101  | 254  | 195.3 kpc/h       |
++-----------+----------------------------------+-----+------+------+-------------------+
+
+The numbers in the table are simulations; multiply by 15 to get the number of maps per field. For instance, ``Maps_HI_CROCODILE_L50n512_SB26_z=0.00.npy`` contains 3,810 maps of the neutral hydrogen mass density from the 254 SB26 simulations in 50 Mpc/h boxes.
+
+The parameters are in ``params_set_suite.txt`` (e.g. ``params_SB26_CROCODILE_L50n512.txt``), with one row per simulation and the parameter names in the header line: 26 cosmological and astrophysical parameters plus the random seed of the initial conditions. Map ``i`` corresponds to row ``i//15``. To get one row of parameters per map:
+
+.. code:: python
+
+   import numpy as np
+
+   maps   = np.load('Maps_Mgas_CROCODILE_L50n512_SB26_z=0.00.npy')
+   params = np.loadtxt('params_SB26_CROCODILE_L50n512.txt')
+   params = np.repeat(params, 15, axis=0)   # same length as maps
+
+A few fields are computed differently from the IllustrisTNG/SIMBA/Astrid data, to match the CROCODILE outputs:
+
+- ``HI``: CROCODILE tracks neutral hydrogen with non-equilibrium Grackle chemistry, stored as a mass fraction of the metal-free gas. The HI mass of a gas particle is :math:`x_{\rm HI}\,(1-Z)\,m_{\rm gas}`.
+- ``ne``: the electron abundance is relative to the metal-free gas density, so :math:`n_e = x_e\,(1-Z)\,\rho/m_p` (instead of using a fixed hydrogen fraction of 0.76). As in the other suites, star-forming gas is excluded.
+- ``Z`` is the total gas metallicity and ``MgFe`` is computed from the magnesium and iron mass fractions.
+
+The maps were created with `camels-post <https://github.com/smsutherland/camels-post>`_ using a snapshot reader for Osaka-GADGET4. We refer the reader to the `CAMELS documentation <https://camels.readthedocs.io/en/latest/index.html>`_ for the description of the CROCODILE simulations and their parameters.
+
 .. _matching-data:
    
 Matching data
