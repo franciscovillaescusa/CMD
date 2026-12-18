@@ -361,6 +361,8 @@ The CROCODILE data currently contains 2D maps at redshift 0 for the CV, 1P, and 
 | 50 Mpc/h  | ``CROCODILE_L50n512``            | 27  | 101  | 254  | 195.3 kpc/h       |
 +-----------+----------------------------------+-----+------+------+-------------------+
 
+In the 25 Mpc/h 1P set, 26 of the 127 simulations, ``1P_p1_0`` … ``1P_p26_0`` (one per parameter), have the fiducial values of all parameters, so they repeat the fiducial run ``1P_0``. The CAMELS power spectrum release (``Pk/CROCODILE/L25n256/1P``) leaves them out and has 101 simulations, but the CMD includes every 1P simulation that reached :math:`z=0`. The other 101 are ``1P_0`` plus the one-at-a-time variations, as in the 50 Mpc/h 1P set, where the single fiducial run is named ``1P_p1_0``.
+
 The numbers in the table are simulations; multiply by 15 to get the number of maps per field. For instance, ``Maps_HI_CROCODILE_L50n512_SB26_z=0.00.npy`` contains 3,810 maps of the neutral hydrogen mass density from the 254 SB26 simulations in 50 Mpc/h boxes.
 
 The parameters are in ``params_set_suite.txt`` (e.g. ``params_SB26_CROCODILE_L50n512.txt``), with one row per simulation and the parameter names in the header line: 26 cosmological and astrophysical parameters plus the random seed of the initial conditions. Map ``i`` corresponds to row ``i//15``. To get one row of parameters per map:
